@@ -1,0 +1,167 @@
+ generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  name       String?
+  password   String
+  role       Role
+  blogs      Blog[]
+  created_at DateTime @default(now())
+}
+
+model Company {
+  id           String   @id @default(uuid())
+  name         String
+  logoUrl      String?
+  logoPublicId String?
+  description  String   @db.Text
+  website      String?
+  email        String?
+  phone        String?
+  address      String?
+  city         String?
+  state        String?
+  country      String?
+  industry     String?
+  foundedYear  Int?
+  employees    String?
+  blogs        Blog[]   @relation("BlogCompanies")
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+}
+
+model Blog {
+  id String @id @default(uuid())
+
+  bannerTitle       String  @default("Blog Banner")
+  bannerDescription String? @db.Text
+  bannerImageUrl    String?
+  bannerPublicId    String?
+  slug              String  @unique
+
+  para1 String? @db.Text
+  para2 String? @db.Text
+  para3 String? @db.Text
+  para4 String? @db.Text
+
+  metaTitle       String?
+  metaDescription String?
+
+  companies Company[] @relation("BlogCompanies")
+  User      User?     @relation(fields: [userId], references: [id])
+  userId    String?
+
+  companySections CompanySection[]
+  blogContents    BlogContent[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model BlogContent {
+  id              String   @id @default(uuid())
+  title           String
+  author          String?  // ✅ Optional kar diya
+  content         String?  @db.LongText // ✅ Optional kar diya
+  imageUrl        String?
+  publicId        String?
+  metaTitle       String?
+  metaDescription String?
+
+  startDate     DateTime?
+  endDate       DateTime?
+  topServices   Json?
+  testimonial   Json?
+  websiteLink   String?
+
+  order         Int @default(0)
+
+  blogId     String
+  blog       Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model CompanySection {
+  id          String   @id @default(uuid())
+  title       String
+  description String?  @db.Text
+  rating      Int?     @default(0)
+  order       Int?     @default(0)
+  blogId      String
+  blog        Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model SignUpData {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  whatsapp  String?  @unique
+  briefInfo String?
+  createdAt DateTime @default(now())
+}
+
+model MasterCategory {
+  id             String         @id @default(uuid())
+  name           String
+  description    String?
+  image          String?
+  publicId       String?
+  mainCategories MainCategory[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@map("master_categories")
+}
+
+model MainCategory {
+  id               String         @id @default(uuid())
+  name             String
+  description      String?
+  image            String?
+  publicId         String?
+  masterCategoryId String
+  masterCategory   MasterCategory @relation(fields: [masterCategoryId], references: [id], onDelete: Cascade)
+  subCategories    SubCategory[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@map("main_categories")
+}
+
+model SubCategory {
+  id             String       @id @default(uuid())
+  name           String
+  description    String?
+  image          String?
+  publicId       String?
+  mainCategoryId String
+  mainCategory   MainCategory @relation(fields: [mainCategoryId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@map("sub_categories")
+}
